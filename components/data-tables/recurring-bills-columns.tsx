@@ -5,10 +5,8 @@ import {
   ColumnDef,
 } from "@tanstack/react-table";
 import { type ListTableFeatures } from "@/lib/table-features";
-import {
-  getOrdinalSuffix,
-  getDuePayment,
-} from "@/hooks/recurring-dates-formatter";
+import { getOrdinalSuffix } from "@/hooks/recurring-dates-formatter";
+import type { BillStatus } from "@/lib/bills";
 import { BillDueIcon, BillPaidIcon } from "../icons/success-error-icons";
 
 export type RecurringBills = {
@@ -18,6 +16,8 @@ export type RecurringBills = {
   date: string;
   amount: number;
   recurring: boolean;
+  /** Worked out by the API from the bill's due day (see lib/bills.ts). */
+  status: BillStatus;
 };
 
 export const recurringBillsColumns: ColumnDef<ListTableFeatures, RecurringBills>[] = [
@@ -48,14 +48,12 @@ export const recurringBillsColumns: ColumnDef<ListTableFeatures, RecurringBills>
         day: "numeric",
       }).format(date);
 
+      const status = row.original.status;
+
       return (
         <div
-          className={`${
-            getDuePayment(new Date("2024-08-19T14:23:11Z"), new Date(date)) ===
-              false && "text-[#277C78]"
-          } ${
-            getDuePayment(new Date("2024-08-19T14:23:11Z"), new Date(date)) ===
-              true && "text-[#C94736]"
+          className={`${status === "paid" && "text-[#277C78]"} ${
+            status === "dueSoon" && "text-[#C94736]"
           }`}
         >
           <div className="flex gap-3 items-center">
@@ -64,14 +62,8 @@ export const recurringBillsColumns: ColumnDef<ListTableFeatures, RecurringBills>
               {formattedDate + getOrdinalSuffix(parseInt(formattedDate))}
             </span>
             <div>
-              {getDuePayment(
-                new Date("2024-08-19T14:23:11Z"),
-                new Date(date)
-              ) === false && <BillPaidIcon />}
-              {getDuePayment(
-                new Date("2024-08-19T14:23:11Z"),
-                new Date(date)
-              ) === true && <BillDueIcon />}
+              {status === "paid" && <BillPaidIcon />}
+              {status === "dueSoon" && <BillDueIcon />}
             </div>
           </div>
         </div>
@@ -92,16 +84,8 @@ export const recurringBillsColumns: ColumnDef<ListTableFeatures, RecurringBills>
       return (
         <div
           className={`font-semibold text-right ${
-            getDuePayment(
-              new Date("2024-08-19T14:23:11Z"),
-              new Date(row.original.date)
-            ) === false && "text-[#201F24]"
-          } ${
-            getDuePayment(
-              new Date("2024-08-19T14:23:11Z"),
-              new Date(row.original.date)
-            ) === true && "text-[#C94736]"
-          }`}
+            row.original.status === "paid" && "text-[#201F24]"
+          } ${row.original.status === "dueSoon" && "text-[#C94736]"}`}
         >
           {formatted}
         </div>

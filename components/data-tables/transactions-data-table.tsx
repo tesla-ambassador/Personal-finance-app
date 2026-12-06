@@ -10,8 +10,12 @@ import {
   flexRender,
   SortingState,
   ColumnFiltersState,
-  type RowData,
+  type PaginationState,
+  type Updater,
 } from "@tanstack/react-table";
+import type { Transaction } from "@/@types/data-types";
+import type { ApiTransaction } from "@/lib/queries";
+import { api, toTransaction } from "@/lib/api-client";
 import { paginatedTableFeatures, type PaginatedTableFeatures } from "@/lib/table-features";
 
 import {
@@ -74,16 +78,15 @@ const filterCategories = [
   "General",
 ];
 
-interface DataTableProps<TData extends RowData> {
-  columns: ColumnDef<PaginatedTableFeatures, TData>[];
-  data: TData[];
+interface DataTableProps {
+  columns: ColumnDef<PaginatedTableFeatures, Transaction>[];
 }
 
-// The data table;
-export function TransactionDataTable<TData extends RowData>({
-  columns,
-  data,
-}: DataTableProps<TData>) {
+const PAGE_SIZE = 10;
+
+// Server-side table: searching, filtering, sorting and paging happen in the API
+// (GET /api/transactions). The table only holds the 10 rows of the current page.
+export function TransactionDataTable({ columns }: DataTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([
     {
       id: "date",
@@ -112,15 +115,74 @@ export function TransactionDataTable<TData extends RowData>({
     ? filterCategories.indexOf(categoryFilter)
     : 0;
 
+  const [pagination, setPagination] = React.useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: PAGE_SIZE,
+  });
+  const [rows, setRows] = React.useState<Transaction[]>([]);
+  const [total, setTotal] = React.useState(0);
+
+  // A new sort or filter means a different result set, so go back to page 1.
+  const resetPage = () => setPagination((p) => ({ ...p, pageIndex: 0 }));
+  const onSortingChange = (updater: Updater<SortingState>) => {
+    setSorting(updater);
+    resetPage();
+  };
+  const onColumnFiltersChange = (updater: Updater<ColumnFiltersState>) => {
+    setColumnFilters(updater);
+    resetPage();
+  };
+
+  // Wait until typing pauses for 300ms before searching, instead of one request per key.
+  const searchText =
+    (columnFilters.find((f) => f.id === "name")?.value as string | undefined) ?? "";
+  const [search, setSearch] = React.useState("");
+  React.useEffect(() => {
+    const timer = setTimeout(() => setSearch(searchText), 300);
+    return () => clearTimeout(timer);
+  }, [searchText]);
+
+  // Ask the API for the current page whenever the search, category, sort or page changes.
+  const sortParam = sorting[0]
+    ? `${sorting[0].id}.${sorting[0].desc ? "desc" : "asc"}`
+    : "date.desc";
+  React.useEffect(() => {
+    let stale = false; // ignore a slow response that arrives after a newer request
+    const params = new URLSearchParams({
+      sort: sortParam,
+      page: String(pagination.pageIndex + 1),
+      pageSize: String(PAGE_SIZE),
+    });
+    if (search) params.set("search", search);
+    if (categoryFilter) params.set("category", categoryFilter);
+    api<{ transactions: ApiTransaction[]; total: number }>(`/api/transactions?${params}`)
+      .then((result) => {
+        if (stale) return;
+        setRows(result.transactions.map(toTransaction));
+        setTotal(result.total);
+      })
+      .catch(() => {});
+    return () => {
+      stale = true;
+    };
+  }, [search, categoryFilter, sortParam, pagination.pageIndex]);
+
   const table = useTable({
     features: paginatedTableFeatures,
-    data,
+    data: rows,
     columns,
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
+    // The rows are already searched, sorted and paged by the server.
+    manualFiltering: true,
+    manualSorting: true,
+    manualPagination: true,
+    rowCount: total,
+    onSortingChange,
+    onColumnFiltersChange,
+    onPaginationChange: setPagination,
     state: {
       sorting,
       columnFilters,
+      pagination,
     },
   });
 

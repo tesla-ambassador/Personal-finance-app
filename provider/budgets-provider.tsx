@@ -16,6 +16,11 @@ interface BudgetStoreProviderProps {
 export const BudgetStoreProvider = ({ children }: BudgetStoreProviderProps) => {
   const [store] = React.useState(() => createBudgetStore());
 
+  // Fetch this page's data from the API once, when the page mounts.
+  React.useEffect(() => {
+    store.getState().load();
+  }, [store]);
+
   return (
     <BudgetStoreContext.Provider value={store}>
       {children}

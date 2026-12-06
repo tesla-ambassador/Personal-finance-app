@@ -9,7 +9,6 @@ import { convertToDollar } from "@/hooks/convert-to-dollar";
 import { Transaction } from "@/@types/data-types";
 import { Separator } from "./ui/separator";
 import Link from "next/link";
-import { sumOfBudgetCategory } from "@/hooks/some-of-specific-items";
 
 interface Budget {
   category: string;
@@ -18,13 +17,14 @@ interface Budget {
 }
 
 export function BudgetCard({ category, theme, maxAmount }: Budget) {
-  const { transactions } = useBudgetStore((state) => state);
+  const budget = useBudgetStore((state) =>
+    state.budgets.find((b) => b.category === category),
+  );
   const [isExpanded, setIsExpanded] = React.useState<boolean>(false);
   const [itemCount, setItemCount] = React.useState<number>(3);
 
-  const categoryArray: Transaction[] = transactions.filter(
-    (transaction) => transaction.category === category,
-  );
+  // The API sends each budget with its category's transactions, newest first.
+  const categoryArray: Transaction[] = budget?.transactions ?? [];
 
   function toggleSeeMore() {
     setIsExpanded(!isExpanded);
@@ -57,7 +57,7 @@ export function BudgetCard({ category, theme, maxAmount }: Budget) {
         <BudgetsProgressBar
           theme={theme}
           amount={maxAmount}
-          spent={Math.abs(sumOfBudgetCategory(transactions, category))}
+          spent={Math.abs(budget?.spent ?? 0)}
         />
       </div>
       {/* Card Footer */}
@@ -91,7 +91,7 @@ export function BudgetCard({ category, theme, maxAmount }: Budget) {
           )}
         </div>
         <div>
-          {categoryArray
+          {[...categoryArray]
             .sort(
               (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
             )

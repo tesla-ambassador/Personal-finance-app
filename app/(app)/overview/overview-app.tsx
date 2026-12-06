@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { PageHeader } from "@/components/page-headers";
+import { LogoutButton } from "@/components/logout-button";
 import {
   SimpleSummaryCard,
   PotsOverviewSummaryCard,
@@ -13,23 +14,26 @@ import { usePotsStore } from "@/provider/pots-provider";
 import { useSideBarStore } from "@/provider/sidebar-provider";
 export function OverViewApp() {
   const { pots, balance } = usePotsStore((state) => state);
-  const { transactions, budgets } = useBudgetStore((state) => state);
+  const { latestTransactions, budgets } = useBudgetStore((state) => state);
   const { isFullWidth } = useSideBarStore((state) => state);
 
   const totalPots = useMemo(() => {
     return pots.reduce((acc, curr) => acc + curr.total, 0);
   }, [pots]);
 
-  const totalSummary = useMemo(() => {
-    return [
-      { id: 1, name: "Current Balance", amount: balance.current },
-      { id: 2, name: "Income", amount: balance.income },
-      { id: 3, name: "Expenses", amount: balance.expenses },
-    ];
-  }, []);
+  const totalSummary = [
+    { id: 1, name: "Current Balance", amount: balance.current },
+    { id: 2, name: "Income", amount: balance.income },
+    { id: 3, name: "Expenses", amount: balance.expenses },
+  ];
   return (
     <div className="min-h-screen w-full pb-24">
-      <PageHeader containsForm={false} pageName="Overview" />
+      <PageHeader
+        containsForm={false}
+        pageName="Overview"
+        // On phones and tablets the sidebar (and its Log Out button) is a bottom bar.
+        action={<LogoutButton className="lg:hidden text-[#696868] hover:text-[#201F24]" />}
+      />
       <div className="space-y-8">
         <div className="w-full space-y-3 sm:space-y-0 sm:flex sm:items-center sm:gap-6 sm:justify-between">
           {totalSummary.map((summary) => (
@@ -46,7 +50,7 @@ export function OverViewApp() {
         <div className="space-y-6 desktop:flex w-full desktop:gap-6 desktop:space-y-0">
           <div className="space-y-6 w-full xl:space-y-0 xl:flex xl:gap-6 xl:items-center desktop:block desktop:space-y-6 desktop:gap-0">
             <PotsOverviewSummaryCard dataArray={pots} totalPots={totalPots} />
-            <TransactionListOverview dataArray={transactions} />
+            <TransactionListOverview dataArray={latestTransactions} />
           </div>
           <div className="space-y-6 w-full xl:space-y-0 xl:flex xl:gap-6 desktop:block desktop:space-y-6 desktop:gap-0">
             <BudgetSummaryOverview dataArray={budgets} />

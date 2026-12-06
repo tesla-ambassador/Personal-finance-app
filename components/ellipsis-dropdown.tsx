@@ -19,10 +19,10 @@ import {
 } from "./ui/dialog";
 
 import { Separator } from "./ui/separator";
-import { BudgetsEditForm } from "@/app/budgets/budgets-forms";
-import { PotsEditForm } from "@/app/pots/pots-forms";
-import { DeleteBudgetModal } from "@/app/budgets/delete-budget-modal";
-import { DeletePotModal } from "@/app/pots/delete-pot-modal";
+import { BudgetsEditForm } from "@/app/(app)/budgets/budgets-forms";
+import { PotsEditForm } from "@/app/(app)/pots/pots-forms";
+import { DeleteBudgetModal } from "@/app/(app)/budgets/delete-budget-modal";
+import { DeletePotModal } from "@/app/(app)/pots/delete-pot-modal";
 import { captitalizeFirst } from "@/hooks/capitalize-first-word";
 
 interface EllipsisDropdownProps {

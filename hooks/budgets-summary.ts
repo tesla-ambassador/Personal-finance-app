@@ -1,4 +1,3 @@
-import { Transaction } from "@/@types/data-types";
 import { Budget } from "@/store/budgets-store";
 
 export function sumOfBudgets(budgets: Budget[]): number {
@@ -7,15 +6,8 @@ export function sumOfBudgets(budgets: Budget[]): number {
   return totalBudgets;
 }
 
-export function sumOfTransactions(
-  budgets: Budget[],
-  transactions: Transaction[]
-) {
-  let totalTransactions = 0;
-  transactions.forEach((transaction) => {
-    if (budgets.some((budget) => budget.category === transaction.category)) {
-      totalTransactions += transaction.amount;
-    }
-  });
-  return Math.abs(totalTransactions);
+/** Total spent across every budgeted category (each budget's spending comes from the API). */
+export function sumOfTransactions(budgets: Budget[]) {
+  const total = budgets.reduce((sum, budget) => sum + (budget.spent ?? 0), 0);
+  return Math.abs(Math.round(total * 100) / 100);
 }

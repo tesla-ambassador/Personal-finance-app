@@ -7,7 +7,8 @@ import { ProgressBudgetSummary } from "@/components/progress-bars";
 import { Transaction } from "@/@types/data-types";
 import { convertToDollar } from "@/hooks/convert-to-dollar";
 import { BudgetPieChart } from "@/components/budget-chart";
-import { aggregateData } from "@/hooks/recurring-bills-summary";
+import { billTotalsFor } from "@/store/budgets-store";
+import { useBudgetStore } from "@/provider/budgets-provider";
 import { EmptyPotsAndBudgetsCards } from "@/components/empty-pots-budget";
 import Link from "next/link";
 
@@ -256,6 +257,7 @@ export function BillSummaryListItem({
   theme,
   billName,
 }: BillSummaryListItemProps) {
+  const summary = useBudgetStore((state) => state.billSummary);
   return (
     <div
       className="bg-[#F8F4F0] p-5 flex justify-between items-center rounded-lg border-l-4"
@@ -263,7 +265,7 @@ export function BillSummaryListItem({
     >
       <p className="text-[#696868] text-[0.875rem]">{billName}</p>
       <span className="text-[#201F24] font-bold text-[0.875rem]">
-        {convertToDollar(aggregateData(billName).total)}
+        {convertToDollar(billTotalsFor(summary, billName).total)}
       </span>
     </div>
   );

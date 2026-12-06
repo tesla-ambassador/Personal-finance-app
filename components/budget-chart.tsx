@@ -18,11 +18,7 @@ interface BudgetPieChartProps {
 }
 
 export function BudgetPieChart({ data }: BudgetPieChartProps) {
-  const { budgets, transactions } = useBudgetStore((state) => state);
-
-  const totalSpent = React.useMemo(() => {
-    return transactions.reduce((acc, cur) => acc + cur.amount, 0);
-  }, [budgets]);
+  const { budgets } = useBudgetStore((state) => state);
 
   const chartData = React.useMemo(() => {
     return data.map((budget) => ({
@@ -90,10 +86,7 @@ export function BudgetPieChart({ data }: BudgetPieChartProps) {
                       className="fill-[#201F24] text-2xl lg:text-[2rem] font-bold"
                     >
                       $
-                      {sumOfTransactions(
-                        budgets,
-                        transactions,
-                      ).toLocaleString()}
+                      {sumOfTransactions(budgets).toLocaleString()}
                     </tspan>
                     <tspan
                       x={viewBox.cx}

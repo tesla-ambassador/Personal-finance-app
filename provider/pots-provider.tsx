@@ -1,5 +1,5 @@
 "use client";
-import React, { createContext, useContext, ReactNode, useState } from "react";
+import React, { createContext, useContext, ReactNode, useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { type PotsStore, createPotsStore } from "@/store/pots-store";
 
@@ -15,6 +15,11 @@ interface PotsStoreProviderProps {
 
 export const PotsStoreProvider = ({ children }: PotsStoreProviderProps) => {
   const [store] = useState(() => createPotsStore());
+
+  // Fetch this page's data from the API once, when the page mounts.
+  useEffect(() => {
+    store.getState().load();
+  }, [store]);
 
   return (
     <PotsStoreContext.Provider value={store}>

@@ -10,19 +10,22 @@ import {
   DialogTitle,
   DialogHeader,
 } from "./ui/dialog";
-import { PotsUploadForm } from "@/app/pots/pots-forms";
-import { BudgetsUploadForm } from "@/app/budgets/budgets-forms";
+import { PotsUploadForm } from "@/app/(app)/pots/pots-forms";
+import { BudgetsUploadForm } from "@/app/(app)/budgets/budgets-forms";
 
 interface PageHeaderProps {
   pageName: string;
   containsForm: boolean;
   uploadFormType?: "budget" | "pot";
+  /** Shown on the right when the page has no "Add New" button. */
+  action?: React.ReactNode;
 }
 
 export function PageHeader({
   pageName,
   containsForm,
   uploadFormType,
+  action,
 }: PageHeaderProps) {
   return (
     <>
@@ -39,6 +42,7 @@ export function PageHeader({
               </Button>
             </DialogTrigger>
           )}
+          {!containsForm && action}
         </div>
         <DialogContent>
           <DialogHeader className="sr-only">

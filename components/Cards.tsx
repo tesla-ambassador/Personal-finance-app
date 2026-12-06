@@ -1,5 +1,5 @@
 import React from "react";
-import { aggregateData } from "@/hooks/recurring-bills-summary";
+import { billTotalsFor } from "@/store/budgets-store";
 import { convertToDollar, sumOfNumbers } from "@/hooks/convert-to-dollar";
 import { useBudgetStore } from "@/provider/budgets-provider";
 
@@ -19,11 +19,8 @@ const billSummary = [
 ];
 
 export function RecurringBillsSummary() {
-  const { transactions } = useBudgetStore((state) => state);
-  const data = transactions.filter(
-    (transaction) => transaction.recurring === true
-  );
-  const amounts = data.map((transaction) => Math.abs(transaction.amount));
+  const { recurringBills, billSummary: totals } = useBudgetStore((state) => state);
+  const amounts = recurringBills.map((bill) => Math.abs(bill.amount));
   return (
     <div className="space-y-6 sm:flex sm:justify-between sm:space-y-0 sm:gap-6 xl:flex-col xl:gap-6">
       <div className="bg-[#201F24] text-white rounded-lg p-6 flex items-center gap-6 sm:flex-col sm:justify-center sm:gap-14 sm:items-start w-full">
@@ -62,9 +59,9 @@ export function RecurringBillsSummary() {
                 } font-bold`}
               >
                 <span className="mr-1">
-                  {aggregateData(summary.name).counter}
+                  {billTotalsFor(totals, summary.name).count}
                 </span>
-                {convertToDollar(aggregateData(summary.name).total)}
+                {convertToDollar(billTotalsFor(totals, summary.name).total)}
               </p>
             </div>
           ))}

@@ -50,22 +50,17 @@ export function WithdrawOrAddPotsForm({
   });
   const [progressValue, setProgressValue] = React.useState<number>(0);
   const closeRef = React.useRef<HTMLButtonElement>(null);
-  const { updateTotal, balance } = usePotsStore((state) => state);
+  const { updateTotal } = usePotsStore((state) => state);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     const validNewValue = Math.max(
       0,
       Math.min(progressValue, type === "Add" ? target - total : total),
     );
-    if (type === "Add") {
-      const finalValue = validNewValue + total;
-      const remainingBalance = balance.current - validNewValue;
-      updateTotal(finalValue, theme, remainingBalance);
-    } else {
-      const finalValue = total - validNewValue;
-      const remainingBalance = balance.current + validNewValue;
-      updateTotal(finalValue, theme, remainingBalance);
-    }
+    // The store turns the new total into a deposit or withdrawal request; the server
+    // checks the balance and updates both numbers.
+    const finalValue = type === "Add" ? total + validNewValue : total - validNewValue;
+    updateTotal(finalValue, theme);
     if (closeRef.current) {
       closeRef.current.click();
     }

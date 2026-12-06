@@ -5,11 +5,7 @@ import { recurringBillsColumns } from "@/components/data-tables/recurring-bills-
 import { useBudgetStore } from "@/provider/budgets-provider";
 
 export default function RecurringBillsDataTable() {
-  const { transactions } = useBudgetStore((state) => state);
-
-  const recurringBills = transactions.filter(
-    (transaction) => transaction.recurring === true
-  );
+  const { recurringBills } = useBudgetStore((state) => state);
 
   return (
     <div className="mx-auto">

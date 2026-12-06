@@ -48,6 +48,29 @@ Note: At the time of writing, I didn't implement the bonus features. However, I 
 - Solution URL: [GitHub Repository](https://github.com/tesla-ambassador/Personal-finance-app)
 - Live Site URL: [Personal Finance App](https://personal-finance-app-black.vercel.app/)
 
+### Running locally
+
+You need Node.js 22.12+ and Docker.
+
+```bash
+cp .env.example .env.local     # connection settings
+docker compose up -d           # Postgres + Redis
+npm install
+npm run db:reset               # create the tables and load the demo data
+npm run dev                    # the app, on http://localhost:3000
+npm run worker                 # in a second terminal: background jobs
+```
+
+Log in as `demo@example.com` / `demo1234`, or sign up for an empty account.
+
+| Command | What it does |
+|---|---|
+| `npm run db:reset` | Drops every table, recreates them from `db/schema.sql` and seeds the demo user |
+| `npm run db:seed` | Reloads the demo data without recreating tables |
+| `npm run worker` | Runs the BullMQ worker (daily recurring bills, budget alerts) |
+| `npm run job:recurring` | Queues the recurring-bills job right now instead of waiting for 06:00 UTC |
+| `npm test` | Unit tests (Vitest) |
+
 ## My process
 Buckle up! This was a very fun project to work on. I had lots of ups and downs but I learned a lot! I feel like I only want to take on more challenging projects like this moving forward.
 If you look through my code, you will find that it's both poorly written and well-written.😂 There were times I was just too tired after working my day job and then trying to fix bugs that seemed impossible to find.
@@ -63,6 +86,9 @@ Anyways, I managed to get this done within a month. That's cause I had to split 
 - [Zustand](https://zustand.docs.pmnd.rs/) - React library for state management
 - [React-hook-form](https://react-hook-form.com/) - React library for form validation
 - [Tanstack Table](https://tanstack.com/table/latest) - React library for data tables and datagrids
+- PostgreSQL (with [node-postgres](https://node-postgres.com/)) - database
+- Redis (with [ioredis](https://github.com/redis/ioredis)) - caching and rate limiting
+- [BullMQ](https://docs.bullmq.io/) - background jobs
 
 ### What I learned
 I learned a bunch of things. I should have documented this while I was developing the app because I seem to have forgotten most of my highlights but among the most notable ones are that I learned how to use Tanstack Table to create a data grid.
