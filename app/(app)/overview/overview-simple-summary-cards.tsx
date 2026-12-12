@@ -11,6 +11,7 @@ import { billTotalsFor } from "@/store/budgets-store";
 import { useBudgetStore } from "@/provider/budgets-provider";
 import { EmptyPotsAndBudgetsCards } from "@/components/empty-pots-budget";
 import Link from "next/link";
+import { TransactionAvatar } from "@/components/transaction-avatar";
 
 interface SimpleSummaryCardProps {
   className?: string;
@@ -136,13 +137,7 @@ export function TransactionListOverview({
                 className="transition-all duration-200 ease-in-out w-full flex justify-between items-center py-3"
               >
                 <div className="flex gap-3 items-center">
-                  <div className="hidden proMax:block overflow-hidden rounded-full h-8 w-8">
-                    <img
-                      className="object-cover object-center"
-                      src={transaction.avatar.replace("assets/", "")}
-                      alt="Avatar"
-                    />
-                  </div>
+                  <TransactionAvatar name={transaction.name} avatar={transaction.avatar} className="hidden proMax:block h-8 w-8" />
                   <span className="font-bold">{transaction.name}</span>
                 </div>
                 <div className="flex flex-col items-end gap-1">

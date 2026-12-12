@@ -28,8 +28,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
     setError(null);
     try {
       await api(`/api/auth/${mode}`, { method: "POST", body });
-      // Full page load so every page starts fresh with the new session.
-      window.location.href = "/";
+      // Full page load so every page starts fresh with the new session. New accounts
+      // go to /setup first to enter their current balance.
+      window.location.href = mode === "signup" ? "/setup" : "/";
     } catch (err) {
       setError((err as Error).message);
       setPending(false);

@@ -80,13 +80,15 @@ const filterCategories = [
 
 interface DataTableProps {
   columns: ColumnDef<PaginatedTableFeatures, Transaction>[];
+  /** Change it to make the table fetch its rows again (e.g. after adding a transaction). */
+  refreshKey?: number;
 }
 
 const PAGE_SIZE = 10;
 
 // Server-side table: searching, filtering, sorting and paging happen in the API
 // (GET /api/transactions). The table only holds the 10 rows of the current page.
-export function TransactionDataTable({ columns }: DataTableProps) {
+export function TransactionDataTable({ columns, refreshKey = 0 }: DataTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([
     {
       id: "date",
@@ -165,7 +167,7 @@ export function TransactionDataTable({ columns }: DataTableProps) {
     return () => {
       stale = true;
     };
-  }, [search, categoryFilter, sortParam, pagination.pageIndex]);
+  }, [search, categoryFilter, sortParam, pagination.pageIndex, refreshKey]);
 
   const table = useTable({
     features: paginatedTableFeatures,

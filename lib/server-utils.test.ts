@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { hashPassword, verifyPassword } from "./password";
-import { potSchema, transactionsQuerySchema } from "./validation";
+import {
+  accountSchema,
+  newTransactionSchema,
+  potSchema,
+  transactionsQuerySchema,
+} from "./validation";
 
 describe("passwords", () => {
   it("verifies the right password and rejects a wrong one", async () => {
@@ -37,5 +42,39 @@ describe("pot validation", () => {
     expect(potSchema.safeParse({ name: "Trip", targetCents: 50000, theme: "#277C78" }).success).toBe(true);
     expect(potSchema.safeParse({ name: "Trip", targetCents: 50000, theme: "red" }).success).toBe(false);
     expect(potSchema.safeParse({ name: "Trip", targetCents: 10.5, theme: "#277C78" }).success).toBe(false);
+  });
+});
+
+describe("account validation", () => {
+  it("accepts negative balances but not fractions of a cent", () => {
+    expect(accountSchema.safeParse({ currentBalanceCents: -5000 }).success).toBe(true);
+    expect(accountSchema.safeParse({ currentBalanceCents: 10.5 }).success).toBe(false);
+    expect(accountSchema.safeParse({ currentBalanceCents: 1_000_000_000 }).success).toBe(false);
+  });
+});
+
+describe("new transaction validation", () => {
+  const valid = {
+    name: "Rent",
+    category: "Bills",
+    amountCents: -120000,
+    occurredOn: "2026-01-01",
+    recurring: true,
+  };
+  it("accepts a valid transaction and defaults recurring to false", () => {
+    expect(newTransactionSchema.safeParse(valid).success).toBe(true);
+    const income = { name: "Salary", category: "General", amountCents: 5000, occurredOn: "2026-01-01" };
+    expect(newTransactionSchema.parse(income).recurring).toBe(false);
+  });
+  it("rejects zero amounts, unknown categories and bad dates", () => {
+    expect(newTransactionSchema.safeParse({ ...valid, amountCents: 0 }).success).toBe(false);
+    expect(newTransactionSchema.safeParse({ ...valid, category: "Crypto" }).success).toBe(false);
+    expect(newTransactionSchema.safeParse({ ...valid, occurredOn: "12/01/2026" }).success).toBe(false);
+  });
+  it("rejects dates in the future", () => {
+    expect(newTransactionSchema.safeParse({ ...valid, occurredOn: "2999-01-01" }).success).toBe(false);
+  });
+  it("only allows money going out to be recurring", () => {
+    expect(newTransactionSchema.safeParse({ ...valid, amountCents: 300000 }).success).toBe(false);
   });
 });

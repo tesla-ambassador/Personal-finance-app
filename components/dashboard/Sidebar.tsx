@@ -1,5 +1,6 @@
 "use client";
 import { LogoutButton } from "@/components/logout-button";
+import { AccountLink } from "@/components/account-link";
 import React from "react";
 import Link from "next/link";
 import { useSideBarStore } from "@/provider/sidebar-provider";
@@ -144,6 +145,10 @@ export default function Sidebar({ ref }: SideBarProps) {
             </span>
           </div>
         </button>
+        <AccountLink
+          showLabel={isFullWidth}
+          className={`${isFullWidth ? "px-8" : "mx-auto px-0 justify-center w-full"} py-4`}
+        />
         <LogoutButton
           showLabel={isFullWidth}
           className={`${isFullWidth ? "px-8" : "mx-auto px-0 justify-center w-full"} py-4`}

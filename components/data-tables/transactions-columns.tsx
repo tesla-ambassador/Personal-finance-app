@@ -5,6 +5,7 @@ import {
   ColumnDef,
 } from "@tanstack/react-table";
 import { type PaginatedTableFeatures } from "@/lib/table-features";
+import { TransactionAvatar } from "@/components/transaction-avatar";
 
 export type Transaction = {
   avatar: string;
@@ -22,13 +23,7 @@ export const transactionsColumns: ColumnDef<PaginatedTableFeatures, Transaction>
     cell: ({ row }) => {
       return (
         <div className="flex sm:items-center gap-3">
-          <div className="rounded-full overflow-hidden w-8 h-8 sm:w-10 sm:h-10">
-            <img
-              src={row.original.avatar.replace("assets/", "")}
-              alt="Profile"
-              className="object-cover object-center"
-            />
-          </div>
+          <TransactionAvatar name={row.original.name} avatar={row.original.avatar} className="w-8 h-8 sm:w-10 sm:h-10" />
           <span>{row.getValue("name")}</span>
         </div>
       );

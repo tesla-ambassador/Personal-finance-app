@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import { PageHeader } from "@/components/page-headers";
 import { LogoutButton } from "@/components/logout-button";
+import { AccountLink } from "@/components/account-link";
 import {
   SimpleSummaryCard,
   PotsOverviewSummaryCard,
@@ -31,8 +32,13 @@ export function OverViewApp() {
       <PageHeader
         containsForm={false}
         pageName="Overview"
-        // On phones and tablets the sidebar (and its Log Out button) is a bottom bar.
-        action={<LogoutButton className="lg:hidden text-[#696868] hover:text-[#201F24]" />}
+        // On phones and tablets the sidebar (and its Account and Log Out links) is a bottom bar.
+        action={
+          <div className="lg:hidden flex items-center gap-6">
+            <AccountLink className="text-[#696868] hover:text-[#201F24]" />
+            <LogoutButton className="text-[#696868] hover:text-[#201F24]" />
+          </div>
+        }
       />
       <div className="space-y-8">
         <div className="w-full space-y-3 sm:space-y-0 sm:flex sm:items-center sm:gap-6 sm:justify-between">

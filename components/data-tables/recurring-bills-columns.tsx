@@ -8,6 +8,7 @@ import { type ListTableFeatures } from "@/lib/table-features";
 import { getOrdinalSuffix } from "@/hooks/recurring-dates-formatter";
 import type { BillStatus } from "@/lib/bills";
 import { BillDueIcon, BillPaidIcon } from "../icons/success-error-icons";
+import { TransactionAvatar } from "@/components/transaction-avatar";
 
 export type RecurringBills = {
   avatar: string;
@@ -27,13 +28,7 @@ export const recurringBillsColumns: ColumnDef<ListTableFeatures, RecurringBills>
     cell: ({ row }) => {
       return (
         <div className="flex items-center gap-3">
-          <div className="rounded-full overflow-hidden w-10 h-10">
-            <img
-              src={row.original.avatar.replace("assets/", "")}
-              alt="Profile"
-              className="object-cover object-center"
-            />
-          </div>
+          <TransactionAvatar name={row.original.name} avatar={row.original.avatar} className="w-10 h-10" />
           <span>{row.getValue("name")}</span>
         </div>
       );
