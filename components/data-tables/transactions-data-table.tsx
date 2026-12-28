@@ -197,12 +197,13 @@ export function TransactionDataTable({ columns, refreshKey = 0 }: DataTableProps
     [table],
   );
 
+  // Budget cards link here with ?filter=<category>: apply it, then clean up the URL.
+  // Only replace when there is a filter. Replacing refetches the page and re-runs this effect,
+  // so doing it every time loops forever.
   React.useEffect(() => {
-    const search = searchParams.has("filter");
-    if (search) {
-      table.getColumn("category")?.setFilterValue(parameter);
-    }
-    router.replace("/transactions", undefined);
+    if (!searchParams.has("filter")) return;
+    table.getColumn("category")?.setFilterValue(parameter);
+    router.replace("/transactions");
   }, [searchParams, parameter]);
 
   const isMobile = useMediaQuery("(max-width: 639px)");
